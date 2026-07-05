@@ -101,6 +101,17 @@ def get_keyboard(has_date=False):
 
 def start(update, context):
     chat_id = str(update.effective_chat.id)
+    chat_type = update.effective_chat.type
+
+    # Если это канал
+    if chat_type == 'channel':
+        update.message.reply_text(
+            "👋 Привет, канал! Я бот для отсчета дней до дембеля!\n\n"
+            "Нажми кнопку ниже, чтобы установить дату:",
+            reply_markup=get_keyboard(False)
+        )
+        return
+
     with data_lock:
         if chat_id not in chat_data:
             chat_data[chat_id] = {'date': None, 'start_date': None, 'notified': []}
