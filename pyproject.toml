@@ -1,0 +1,10 @@
+[project]
+name = "repl-nix-workspace"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.13"
+dependencies = [
+    "apscheduler>=3.6.3",
+    "python-telegram-bot==13.15",
+    "telegram>=0.0.1",
+]
