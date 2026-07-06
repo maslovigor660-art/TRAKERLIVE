@@ -14,7 +14,7 @@ login_manager.login_message = ''
 
 DATABASE = 'users.db'
 
-# ── DB helpers ────────────────────────────────────────────
+# ── DB ───────────────────────────────────────────────────
 
 def get_db():
     db = getattr(g, '_database', None)
@@ -40,7 +40,58 @@ def init_db():
                 password TEXT    NOT NULL,
                 created  DATETIME DEFAULT CURRENT_TIMESTAMP
             );
-
+            CREATE TABLE IF NOT EXISTS tasks (
+                id       INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id  INTEGER NOT NULL,
+                title    TEXT    NOT NULL,
+                priority TEXT    NOT NULL DEFAULT 'medium',
+                status   TEXT    NOT NULL DEFAULT 'todo',
+                created  DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY(user_id) REFERENCES users(id)
+            );
+            CREATE TABLE IF NOT EXISTS habits (
+                id      INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                name    TEXT    NOT NULL,
+                created DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY(user_id) REFERENCES users(id)
+            );
+            CREATE TABLE IF NOT EXISTS habit_logs (
+                id       INTEGER PRIMARY KEY AUTOINCREMENT,
+                habit_id INTEGER NOT NULL,
+                date     TEXT    NOT NULL,
+                done     INTEGER NOT NULL DEFAULT 0,
+                UNIQUE(habit_id, date),
+                FOREIGN KEY(habit_id) REFERENCES habits(id)
+            );
+            CREATE TABLE IF NOT EXISTS goals (
+                id       INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id  INTEGER NOT NULL,
+                name     TEXT    NOT NULL,
+                progress INTEGER NOT NULL DEFAULT 0,
+                deadline TEXT,
+                created  DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY(user_id) REFERENCES users(id)
+            );
+            CREATE TABLE IF NOT EXISTS mood_logs (
+                id      INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                mood    TEXT    NOT NULL,
+                energy  INTEGER NOT NULL DEFAULT 50,
+                note    TEXT,
+                date    TEXT    NOT NULL,
+                created DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY(user_id) REFERENCES users(id)
+            );
+            CREATE TABLE IF NOT EXISTS time_entries (
+                id       INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id  INTEGER NOT NULL,
+                category TEXT    NOT NULL,
+                hours    REAL    NOT NULL,
+                date     TEXT    NOT NULL,
+                created  DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY(user_id) REFERENCES users(id)
+            );
             CREATE TABLE IF NOT EXISTS income (
                 id      INTEGER PRIMARY KEY AUTOINCREMENT,
                 user_id INTEGER NOT NULL,
@@ -54,7 +105,7 @@ def init_db():
         ''')
         db.commit()
 
-# ── User ──────────────────────────────────────────────────
+# ── User ─────────────────────────────────────────────────
 
 class User(UserMixin):
     def __init__(self, row):
@@ -67,7 +118,7 @@ def load_user(user_id):
     row = get_db().execute('SELECT * FROM users WHERE id = ?', (user_id,)).fetchone()
     return User(row) if row else None
 
-# ── Auth routes ───────────────────────────────────────────
+# ── Auth ─────────────────────────────────────────────────
 
 @app.route('/')
 def index():
@@ -140,24 +191,206 @@ def logout():
 def dashboard():
     now = datetime.date.today()
     db  = get_db()
-    # Income records for current month
+    uid = current_user.id
+    today = now.isoformat()
+    week_start = (now - datetime.timedelta(days=now.weekday())).isoformat()
+
+    tasks  = db.execute('SELECT * FROM tasks WHERE user_id=? ORDER BY created DESC', (uid,)).fetchall()
+    habits = db.execute('SELECT * FROM habits WHERE user_id=? ORDER BY created', (uid,)).fetchall()
+    goals  = db.execute('SELECT * FROM goals WHERE user_id=? ORDER BY created DESC', (uid,)).fetchall()
+    moods  = db.execute('SELECT * FROM mood_logs WHERE user_id=? ORDER BY date DESC LIMIT 7', (uid,)).fetchall()
+    time_entries = db.execute(
+        'SELECT category, SUM(hours) as hours FROM time_entries WHERE user_id=? AND date=? GROUP BY category',
+        (uid, today)
+    ).fetchall()
+
+    # habit logs for this week
+    habit_logs = {}
+    for h in habits:
+        logs = db.execute(
+            'SELECT date, done FROM habit_logs WHERE habit_id=? AND date>=?',
+            (h['id'], week_start)
+        ).fetchall()
+        habit_logs[h['id']] = {r['date']: r['done'] for r in logs}
+
     income_rows = db.execute(
         'SELECT * FROM income WHERE user_id=? AND month=? AND year=? ORDER BY created DESC',
-        (current_user.id, now.month, now.year)
+        (uid, now.month, now.year)
     ).fetchall()
     total_income = sum(r['amount'] for r in income_rows)
-    # All-time income list (last 3 months)
-    all_income = db.execute(
-        '''SELECT * FROM income WHERE user_id=?
-           ORDER BY year DESC, month DESC, created DESC LIMIT 50''',
-        (current_user.id,)
-    ).fetchall()
+
+    week_days = [(now - datetime.timedelta(days=now.weekday() - i)).isoformat() for i in range(7)]
+
     return render_template('dashboard.html',
-                           user=current_user,
-                           income_rows=income_rows,
-                           total_income=total_income,
-                           all_income=all_income,
-                           now=now)
+        user=current_user, now=now, today=today,
+        tasks=tasks, habits=habits, habit_logs=habit_logs,
+        goals=goals, moods=moods, time_entries=time_entries,
+        income_rows=income_rows, total_income=total_income,
+        week_days=week_days)
+
+# ── Tasks API ─────────────────────────────────────────────
+
+@app.route('/tasks/add', methods=['POST'])
+@login_required
+def add_task():
+    d = request.get_json()
+    title    = d.get('title', '').strip()
+    priority = d.get('priority', 'medium')
+    if not title:
+        return jsonify(success=False, error='Название обязательно'), 400
+    db = get_db()
+    db.execute('INSERT INTO tasks (user_id, title, priority) VALUES (?,?,?)',
+               (current_user.id, title, priority))
+    db.commit()
+    row = db.execute('SELECT * FROM tasks WHERE user_id=? ORDER BY id DESC LIMIT 1', (current_user.id,)).fetchone()
+    return jsonify(success=True, task={'id': row['id'], 'title': row['title'], 'priority': row['priority'], 'status': row['status']})
+
+@app.route('/tasks/status/<int:task_id>', methods=['PATCH'])
+@login_required
+def update_task_status(task_id):
+    d      = request.get_json()
+    status = d.get('status', 'todo')
+    db     = get_db()
+    db.execute('UPDATE tasks SET status=? WHERE id=? AND user_id=?', (status, task_id, current_user.id))
+    db.commit()
+    return jsonify(success=True)
+
+@app.route('/tasks/delete/<int:task_id>', methods=['DELETE'])
+@login_required
+def delete_task(task_id):
+    db = get_db()
+    db.execute('DELETE FROM tasks WHERE id=? AND user_id=?', (task_id, current_user.id))
+    db.commit()
+    return jsonify(success=True)
+
+# ── Habits API ────────────────────────────────────────────
+
+@app.route('/habits/add', methods=['POST'])
+@login_required
+def add_habit():
+    d    = request.get_json()
+    name = d.get('name', '').strip()
+    if not name:
+        return jsonify(success=False), 400
+    db = get_db()
+    db.execute('INSERT INTO habits (user_id, name) VALUES (?,?)', (current_user.id, name))
+    db.commit()
+    row = db.execute('SELECT * FROM habits WHERE user_id=? ORDER BY id DESC LIMIT 1', (current_user.id,)).fetchone()
+    return jsonify(success=True, habit={'id': row['id'], 'name': row['name']})
+
+@app.route('/habits/delete/<int:habit_id>', methods=['DELETE'])
+@login_required
+def delete_habit(habit_id):
+    db = get_db()
+    db.execute('DELETE FROM habit_logs WHERE habit_id=?', (habit_id,))
+    db.execute('DELETE FROM habits WHERE id=? AND user_id=?', (habit_id, current_user.id))
+    db.commit()
+    return jsonify(success=True)
+
+@app.route('/habits/toggle', methods=['POST'])
+@login_required
+def toggle_habit():
+    d        = request.get_json()
+    habit_id = d.get('habit_id')
+    date     = d.get('date')
+    db       = get_db()
+    # check ownership
+    if not db.execute('SELECT id FROM habits WHERE id=? AND user_id=?', (habit_id, current_user.id)).fetchone():
+        return jsonify(success=False), 403
+    existing = db.execute('SELECT done FROM habit_logs WHERE habit_id=? AND date=?', (habit_id, date)).fetchone()
+    if existing:
+        new_done = 0 if existing['done'] else 1
+        db.execute('UPDATE habit_logs SET done=? WHERE habit_id=? AND date=?', (new_done, habit_id, date))
+    else:
+        new_done = 1
+        db.execute('INSERT INTO habit_logs (habit_id, date, done) VALUES (?,?,1)', (habit_id, date))
+    db.commit()
+    return jsonify(success=True, done=new_done)
+
+# ── Goals API ─────────────────────────────────────────────
+
+@app.route('/goals/add', methods=['POST'])
+@login_required
+def add_goal():
+    d        = request.get_json()
+    name     = d.get('name', '').strip()
+    deadline = d.get('deadline', '').strip() or None
+    if not name:
+        return jsonify(success=False), 400
+    db = get_db()
+    db.execute('INSERT INTO goals (user_id, name, deadline) VALUES (?,?,?)', (current_user.id, name, deadline))
+    db.commit()
+    row = db.execute('SELECT * FROM goals WHERE user_id=? ORDER BY id DESC LIMIT 1', (current_user.id,)).fetchone()
+    return jsonify(success=True, goal={'id': row['id'], 'name': row['name'], 'progress': 0, 'deadline': row['deadline']})
+
+@app.route('/goals/progress/<int:goal_id>', methods=['PATCH'])
+@login_required
+def update_goal_progress(goal_id):
+    d        = request.get_json()
+    progress = max(0, min(100, int(d.get('progress', 0))))
+    db       = get_db()
+    db.execute('UPDATE goals SET progress=? WHERE id=? AND user_id=?', (progress, goal_id, current_user.id))
+    db.commit()
+    return jsonify(success=True, progress=progress)
+
+@app.route('/goals/delete/<int:goal_id>', methods=['DELETE'])
+@login_required
+def delete_goal(goal_id):
+    db = get_db()
+    db.execute('DELETE FROM goals WHERE id=? AND user_id=?', (goal_id, current_user.id))
+    db.commit()
+    return jsonify(success=True)
+
+# ── Mood API ──────────────────────────────────────────────
+
+@app.route('/mood/add', methods=['POST'])
+@login_required
+def add_mood():
+    d      = request.get_json()
+    mood   = d.get('mood', '😊')
+    energy = max(0, min(100, int(d.get('energy', 50))))
+    note   = d.get('note', '').strip()
+    date   = d.get('date', datetime.date.today().isoformat())
+    db     = get_db()
+    db.execute('INSERT INTO mood_logs (user_id, mood, energy, note, date) VALUES (?,?,?,?,?)',
+               (current_user.id, mood, energy, note, date))
+    db.commit()
+    row = db.execute('SELECT * FROM mood_logs WHERE user_id=? ORDER BY id DESC LIMIT 1', (current_user.id,)).fetchone()
+    return jsonify(success=True, entry={'id': row['id'], 'mood': row['mood'], 'energy': row['energy'], 'note': row['note'], 'date': row['date']})
+
+@app.route('/mood/delete/<int:entry_id>', methods=['DELETE'])
+@login_required
+def delete_mood(entry_id):
+    db = get_db()
+    db.execute('DELETE FROM mood_logs WHERE id=? AND user_id=?', (entry_id, current_user.id))
+    db.commit()
+    return jsonify(success=True)
+
+# ── Time API ──────────────────────────────────────────────
+
+@app.route('/time/add', methods=['POST'])
+@login_required
+def add_time():
+    d        = request.get_json()
+    category = d.get('category', '').strip()
+    hours    = float(d.get('hours', 0))
+    date     = d.get('date', datetime.date.today().isoformat())
+    if not category or hours <= 0:
+        return jsonify(success=False), 400
+    db = get_db()
+    db.execute('INSERT INTO time_entries (user_id, category, hours, date) VALUES (?,?,?,?)',
+               (current_user.id, category, hours, date))
+    db.commit()
+    row = db.execute('SELECT * FROM time_entries WHERE user_id=? ORDER BY id DESC LIMIT 1', (current_user.id,)).fetchone()
+    return jsonify(success=True, entry={'id': row['id'], 'category': row['category'], 'hours': row['hours']})
+
+@app.route('/time/delete/<int:entry_id>', methods=['DELETE'])
+@login_required
+def delete_time(entry_id):
+    db = get_db()
+    db.execute('DELETE FROM time_entries WHERE id=? AND user_id=?', (entry_id, current_user.id))
+    db.commit()
+    return jsonify(success=True)
 
 # ── Income API ────────────────────────────────────────────
 
@@ -175,12 +408,9 @@ def add_income():
     db.execute('INSERT INTO income (user_id, amount, source, month, year) VALUES (?,?,?,?,?)',
                (current_user.id, amount, source, month, year))
     db.commit()
-    # Return updated total
-    rows = db.execute(
-        'SELECT * FROM income WHERE user_id=? AND month=? AND year=? ORDER BY created DESC',
-        (current_user.id, month, year)
-    ).fetchall()
-    total = sum(r['amount'] for r in rows)
+    rows  = db.execute('SELECT * FROM income WHERE user_id=? AND month=? AND year=? ORDER BY created DESC',
+                       (current_user.id, month, year)).fetchall()
+    total   = sum(r['amount'] for r in rows)
     entries = [{'id': r['id'], 'amount': r['amount'], 'source': r['source']} for r in rows]
     return jsonify(success=True, total=total, entries=entries)
 
@@ -188,17 +418,14 @@ def add_income():
 @login_required
 def delete_income(income_id):
     db  = get_db()
-    row = db.execute('SELECT * FROM income WHERE id=? AND user_id=?',
-                     (income_id, current_user.id)).fetchone()
+    row = db.execute('SELECT * FROM income WHERE id=? AND user_id=?', (income_id, current_user.id)).fetchone()
     if not row:
         return jsonify(success=False), 404
     db.execute('DELETE FROM income WHERE id=?', (income_id,))
     db.commit()
-    now  = datetime.date.today()
-    rows = db.execute(
-        'SELECT * FROM income WHERE user_id=? AND month=? AND year=? ORDER BY created DESC',
-        (current_user.id, now.month, now.year)
-    ).fetchall()
+    now   = datetime.date.today()
+    rows  = db.execute('SELECT * FROM income WHERE user_id=? AND month=? AND year=? ORDER BY created DESC',
+                       (current_user.id, now.month, now.year)).fetchall()
     total   = sum(r['amount'] for r in rows)
     entries = [{'id': r['id'], 'amount': r['amount'], 'source': r['source']} for r in rows]
     return jsonify(success=True, total=total, entries=entries)

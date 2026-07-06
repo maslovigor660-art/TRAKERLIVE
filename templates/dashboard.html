@@ -2,164 +2,133 @@
 {% block title %}Tracker Live{% endblock %}
 {% block head %}
 <style>
-  body { display: flex; height: 100vh; overflow: hidden; }
+  body { display:flex; height:100vh; overflow:hidden; }
 
   /* ── Sidebar ── */
   .sidebar {
-    width: 220px; flex-shrink: 0;
-    background: var(--surface); border-right: 1px solid var(--border);
-    display: flex; flex-direction: column;
-    padding: 24px 0;
+    width:220px; flex-shrink:0;
+    background:var(--surface); border-right:1px solid var(--border);
+    display:flex; flex-direction:column; padding:24px 0;
   }
-  .sb-logo { display: flex; align-items: center; gap: 10px; padding: 0 20px 28px; }
-  .sb-logo-icon { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 15px; }
-  .sb-logo-name { font-size: 14px; font-weight: 700; }
-  .sb-logo-name span { color: var(--accent); }
-
-  .sb-section { font-size: 10px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; padding: 0 20px 8px; margin-top: 8px; }
-  .sb-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 9px 20px; font-size: 13px; font-weight: 500;
-    color: var(--sub); cursor: pointer; border: none; background: none;
-    width: 100%; text-align: left; border-radius: 0; transition: all .15s;
-    text-decoration: none;
-  }
-  .sb-item:hover { color: var(--text); background: var(--surface2); }
-  .sb-item.active { color: var(--accent); background: rgba(124,111,247,.1); border-right: 2px solid var(--accent); }
-  .sb-item .icon { font-size: 15px; width: 20px; text-align: center; }
-
-  .sb-bottom { margin-top: auto; padding: 0 20px; }
-  .sb-user { display: flex; align-items: center; gap: 10px; padding: 12px; background: var(--surface2); border-radius: 10px; border: 1px solid var(--border); }
-  .sb-avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
-  .sb-uname  { font-size: 13px; font-weight: 500; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sb-logout { font-size: 16px; color: var(--muted); text-decoration: none; transition: color .15s; }
-  .sb-logout:hover { color: var(--red); }
+  .sb-logo { display:flex; align-items:center; gap:10px; padding:0 20px 28px; }
+  .sb-logo-icon { width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-size:15px; }
+  .sb-logo-name { font-size:14px; font-weight:700; }
+  .sb-logo-name span { color:var(--accent); }
+  .sb-section { font-size:10px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.6px; padding:0 20px 8px; margin-top:8px; }
+  .sb-item { display:flex; align-items:center; gap:10px; padding:9px 20px; font-size:13px; font-weight:500; color:var(--sub); cursor:pointer; border:none; background:none; width:100%; text-align:left; transition:all .15s; text-decoration:none; }
+  .sb-item:hover { color:var(--text); background:var(--surface2); }
+  .sb-item.active { color:var(--accent); background:rgba(124,111,247,.1); border-right:2px solid var(--accent); }
+  .sb-item .icon { font-size:15px; width:20px; text-align:center; }
+  .sb-bottom { margin-top:auto; padding:0 20px; }
+  .sb-user { display:flex; align-items:center; gap:10px; padding:12px; background:var(--surface2); border-radius:10px; border:1px solid var(--border); }
+  .sb-avatar { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+  .sb-uname { font-size:13px; font-weight:500; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .sb-logout { font-size:16px; color:var(--muted); text-decoration:none; transition:color .15s; }
+  .sb-logout:hover { color:var(--red); }
 
   /* ── Main ── */
-  .main { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
-
-  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 20px 28px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
-  .topbar-title { font-size: 17px; font-weight: 700; }
-  .topbar-date  { font-size: 13px; color: var(--sub); }
-
-  .content { padding: 28px; flex: 1; }
-
-  .section-page { display: none; }
-  .section-page.active { display: block; }
-
-  /* ── KPI row ── */
-  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
-  .kpi-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); padding: 20px;
-  }
-  .kpi-label { font-size: 11px; font-weight: 600; color: var(--sub); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 12px; }
-  .kpi-value { font-size: 30px; font-weight: 700; line-height: 1; margin-bottom: 6px; }
-  .kpi-sub   { font-size: 12px; color: var(--sub); }
-  .kpi-up    { color: var(--green); }
-  .kpi-down  { color: var(--red); }
-
-  /* ── Two col ── */
-  .cols { display: grid; gap: 20px; margin-bottom: 20px; }
-  .cols-2 { grid-template-columns: 1fr 1fr; }
-  .cols-3 { grid-template-columns: 2fr 1fr; }
+  .main { flex:1; overflow-y:auto; display:flex; flex-direction:column; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; padding:20px 28px; border-bottom:1px solid var(--border); flex-shrink:0; }
+  .topbar-title { font-size:17px; font-weight:700; }
+  .topbar-date  { font-size:13px; color:var(--sub); }
+  .content { padding:28px; flex:1; }
+  .section-page { display:none; }
+  .section-page.active { display:block; }
 
   /* ── Card ── */
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
-  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-  .card-title { font-size: 14px; font-weight: 600; }
-  .card-sub   { font-size: 12px; color: var(--sub); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:22px; margin-bottom:20px; }
+  .card-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+  .card-title { font-size:14px; font-weight:600; }
+  .card-sub { font-size:12px; color:var(--sub); }
+  .cols { display:grid; gap:20px; }
+  .cols-2 { grid-template-columns:1fr 1fr; }
+
+  /* ── Add form ── */
+  .add-form { display:flex; gap:8px; margin-bottom:16px; }
+  .add-form input, .add-form select {
+    flex:1; padding:8px 12px; border-radius:8px; font-size:13px; font-family:inherit;
+    background:var(--surface2); border:1px solid var(--border); color:var(--text); outline:none;
+    transition:border-color .15s;
+  }
+  .add-form input:focus, .add-form select:focus { border-color:var(--accent); }
+  .add-form input::placeholder { color:var(--muted); }
+  .add-form select { flex:0 0 auto; width:auto; }
+  .btn-add {
+    padding:8px 14px; border-radius:8px; background:var(--accent); border:none;
+    color:#fff; font-size:13px; font-weight:600; font-family:inherit; cursor:pointer;
+    white-space:nowrap; transition:opacity .15s; flex-shrink:0;
+  }
+  .btn-add:hover { opacity:.85; }
 
   /* ── Table ── */
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th { text-align: left; padding: 8px 10px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; border-bottom: 1px solid var(--border); }
-  td { padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-  tr:last-child td { border-bottom: none; }
-  tbody tr:hover { background: var(--surface2); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; padding:6px 10px; font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; border-bottom:1px solid var(--border); }
+  td { padding:10px 10px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tbody tr:hover { background:rgba(255,255,255,.02); }
 
   /* ── Badge ── */
-  .badge { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-  .badge-green  { background: rgba(52,211,153,.12); color: var(--green); }
-  .badge-yellow { background: rgba(251,191,36,.12);  color: var(--accent4); }
-  .badge-red    { background: rgba(248,113,113,.12); color: var(--red); }
-  .badge-blue   { background: rgba(96,165,250,.12);  color: var(--blue); }
+  .badge { display:inline-block; padding:3px 8px; border-radius:20px; font-size:11px; font-weight:600; cursor:pointer; }
+  .badge-high   { background:rgba(248,113,113,.12); color:var(--red); }
+  .badge-medium { background:rgba(251,191,36,.12);  color:var(--accent4); }
+  .badge-low    { background:rgba(96,165,250,.12);  color:var(--blue); }
+  .badge-done   { background:rgba(52,211,153,.12);  color:var(--green); }
+  .badge-todo   { background:rgba(85,90,115,.15);   color:var(--sub); }
+  .badge-prog   { background:rgba(167,139,250,.12); color:#a78bfa; }
+
+  /* ── Delete btn ── */
+  .del { background:none; border:none; cursor:pointer; color:var(--muted); font-size:14px; padding:2px 6px; border-radius:4px; transition:color .15s; line-height:1; }
+  .del:hover { color:var(--red); }
 
   /* ── Progress ── */
-  .prog { background: var(--border); border-radius: 99px; height: 5px; overflow: hidden; }
-  .prog-fill { height: 100%; border-radius: 99px; transition: width .3s; }
+  .prog { background:var(--border); border-radius:99px; height:5px; overflow:hidden; cursor:pointer; }
+  .prog-fill { height:100%; border-radius:99px; background:var(--accent); transition:width .3s; }
 
-  /* ── Habit grid ── */
-  .hcheck { display: inline-flex; width: 20px; height: 20px; border-radius: 5px; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
-  .hcheck-y { background: rgba(52,211,153,.15); color: var(--green); }
-  .hcheck-n { background: rgba(248,113,113,.1); color: var(--muted); }
+  /* ── Habit check ── */
+  .hcheck { display:inline-flex; width:22px; height:22px; border-radius:6px; align-items:center; justify-content:center; font-size:11px; font-weight:700; cursor:pointer; border:none; transition:all .15s; }
+  .hcheck-y { background:rgba(52,211,153,.15); color:var(--green); }
+  .hcheck-n { background:var(--surface2); color:var(--muted); border:1px solid var(--border); }
+  .hcheck-n:hover { border-color:var(--green); color:var(--green); }
 
-  /* ── Income section ── */
+  /* ── Empty state ── */
+  .empty { text-align:center; padding:28px 16px; color:var(--muted); font-size:13px; }
+  .empty .emoji { font-size:26px; margin-bottom:8px; }
+
+  /* ── KPI row ── */
+  .kpi-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:20px; }
+  .kpi-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; }
+  .kpi-label { font-size:11px; font-weight:600; color:var(--sub); text-transform:uppercase; letter-spacing:.5px; margin-bottom:10px; }
+  .kpi-value { font-size:28px; font-weight:700; line-height:1; }
+  .kpi-sub   { font-size:12px; color:var(--sub); margin-top:4px; }
+
+  /* ── Income hero ── */
   .income-hero {
-    background: linear-gradient(135deg, rgba(124,111,247,.1) 0%, rgba(0,201,167,.06) 100%);
-    border: 1px solid rgba(124,111,247,.2);
-    border-radius: var(--radius); padding: 24px 28px; margin-bottom: 20px;
-    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    background:linear-gradient(135deg,rgba(124,111,247,.1),rgba(0,201,167,.06));
+    border:1px solid rgba(124,111,247,.2); border-radius:12px;
+    padding:22px 26px; margin-bottom:20px;
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
   }
-  .income-amount { font-size: 40px; font-weight: 700; color: var(--accent2); line-height: 1; }
-  .income-label  { font-size: 12px; color: var(--sub); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .5px; }
-  .income-month  { font-size: 13px; color: var(--sub); margin-top: 4px; }
+  .income-amount { font-size:38px; font-weight:700; color:var(--accent2); line-height:1; }
+  .income-label  { font-size:11px; color:var(--sub); margin-bottom:4px; text-transform:uppercase; letter-spacing:.5px; }
+  .income-sub    { font-size:12px; color:var(--sub); margin-top:4px; }
+  .income-entry  { display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--border); }
+  .income-entry:last-child { border-bottom:none; }
+  .income-val  { font-size:14px; font-weight:700; color:var(--accent2); }
 
-  /* Income form */
-  .income-form { display: flex; gap: 8px; align-items: flex-end; }
-  .income-form .field { display: flex; flex-direction: column; gap: 4px; }
-  .income-form label { font-size: 11px; color: var(--sub); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
-  .income-form input, .income-form select {
-    padding: 9px 12px; border-radius: 8px; font-size: 13px; font-family: inherit;
-    background: var(--surface); border: 1px solid var(--border); color: var(--text); outline: none;
-    transition: border-color .15s;
-  }
-  .income-form input:focus, .income-form select:focus { border-color: var(--accent); }
-  .income-form input[type=number] { width: 140px; }
-  .income-form input[type=text]   { width: 130px; }
-  .income-form .add-btn {
-    padding: 9px 18px; border-radius: 8px; background: var(--accent); border: none;
-    color: #fff; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer;
-    white-space: nowrap; transition: opacity .15s;
-  }
-  .income-form .add-btn:hover { opacity: .85; }
+  /* Budget */
+  .budget-rule { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+  .budget-block { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:14px; text-align:center; }
+  .budget-block .pct  { font-size:22px; font-weight:700; margin-bottom:3px; }
+  .budget-block .name { font-size:11px; color:var(--sub); text-transform:uppercase; letter-spacing:.4px; }
+  .budget-block .val  { font-size:13px; font-weight:600; margin-top:6px; }
 
-  /* Income list */
-  .income-entry { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--border); }
-  .income-entry:last-child { border-bottom: none; }
-  .income-entry-left  { display: flex; flex-direction: column; gap: 2px; }
-  .income-entry-name  { font-size: 13px; font-weight: 500; }
-  .income-entry-right { display: flex; align-items: center; gap: 12px; }
-  .income-entry-val   { font-size: 14px; font-weight: 700; color: var(--accent2); }
-  .del-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 15px; padding: 2px 4px; border-radius: 4px; transition: color .15s; }
-  .del-btn:hover { color: var(--red); }
+  /* Mood emoji picker */
+  .mood-picker { display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+  .mood-opt { font-size:22px; cursor:pointer; padding:4px; border-radius:6px; border:2px solid transparent; transition:border-color .15s; }
+  .mood-opt.selected { border-color:var(--accent); background:rgba(124,111,247,.1); }
 
-  /* Budget analysis */
-  .budget-rule { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
-  .budget-block { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; }
-  .budget-block .pct  { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
-  .budget-block .name { font-size: 11px; color: var(--sub); text-transform: uppercase; letter-spacing: .4px; }
-  .budget-block .val  { font-size: 14px; font-weight: 600; margin-top: 6px; }
-
-  .advice { display: flex; flex-direction: column; gap: 8px; }
-  .advice-item { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--sub); line-height: 1.5; padding: 10px 12px; background: var(--surface2); border-radius: 8px; }
-  .advice-item .ai { font-size: 15px; flex-shrink: 0; }
-
-  /* Expense bars */
-  .exp-row { margin-bottom: 14px; }
-  .exp-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
-  .exp-name { font-size: 13px; }
-  .exp-nums { font-size: 12px; color: var(--sub); }
-
-  /* Time bar */
-  .time-strip { display: flex; height: 10px; border-radius: 99px; overflow: hidden; gap: 2px; margin: 0 0 12px; }
-  .ts { height: 100%; border-radius: 2px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 16px; }
-  .leg-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sub); }
-  .leg-dot  { width: 7px; height: 7px; border-radius: 50%; }
-
-  /* empty state */
-  .empty { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 13px; }
-  .empty .emoji { font-size: 28px; margin-bottom: 8px; }
+  /* Progress input */
+  input[type=range] { width:100%; accent-color:var(--accent); cursor:pointer; }
 </style>
 {% endblock %}
 
@@ -169,11 +138,9 @@
     <div class="sb-logo-icon">📊</div>
     <div class="sb-logo-name">Tracker <span>Live</span></div>
   </div>
-
   <div class="sb-section">Меню</div>
   <button class="sb-item active" onclick="nav('productivity',this)"><span class="icon">📈</span> Продуктивность</button>
   <button class="sb-item"        onclick="nav('finance',this)"><span class="icon">💰</span> Финансы</button>
-
   <div class="sb-bottom">
     <div class="sb-user">
       <div class="sb-avatar">{{ user.username[0].upper() }}</div>
@@ -188,52 +155,69 @@
     <div class="topbar-title" id="page-title">Продуктивность</div>
     <div class="topbar-date" id="top-date"></div>
   </div>
-
   <div class="content">
 
     <!-- ══ ПРОДУКТИВНОСТЬ ══ -->
     <div class="section-page active" id="productivity">
+
+      <!-- KPI -->
       <div class="kpi-row">
         <div class="kpi-card">
-          <div class="kpi-label">Задач сегодня</div>
-          <div class="kpi-value">8</div>
-          <div class="kpi-sub kpi-up">↑ 3 выполнено</div>
+          <div class="kpi-label">Задач всего</div>
+          <div class="kpi-value" id="kpi-tasks">{{ tasks|length }}</div>
+          <div class="kpi-sub" id="kpi-tasks-done">{{ tasks|selectattr('status','eq','done')|list|length }} выполнено</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Привычки</div>
-          <div class="kpi-value">5<span style="font-size:18px;color:var(--sub)">/7</span></div>
-          <div class="kpi-sub kpi-up">71% на этой неделе</div>
+          <div class="kpi-label">Привычки сегодня</div>
+          <div class="kpi-value" id="kpi-habits">
+            {% set done_today = namespace(n=0) %}
+            {% for h in habits %}{% if habit_logs.get(h.id, {}).get(today) %}{% set done_today.n = done_today.n + 1 %}{% endif %}{% endfor %}
+            {{ done_today.n }}<span style="font-size:16px;color:var(--sub)">/{{ habits|length }}</span>
+          </div>
+          <div class="kpi-sub">из {{ habits|length }} привычек</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Часов в фокусе</div>
-          <div class="kpi-value">6.5</div>
-          <div class="kpi-sub">из 8 запланированных</div>
+          <div class="kpi-label">Целей</div>
+          <div class="kpi-value" id="kpi-goals">{{ goals|length }}</div>
+          <div class="kpi-sub">в работе</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Настроение</div>
-          <div class="kpi-value">😊</div>
-          <div class="kpi-sub">Хорошее сегодня</div>
+          <div class="kpi-label">Записей настроения</div>
+          <div class="kpi-value">{{ moods|length }}</div>
+          <div class="kpi-sub">{% if moods %}последнее: {{ moods[0].mood }}{% else %}нет записей{% endif %}</div>
         </div>
       </div>
 
       <div class="cols cols-2">
+
         <!-- Tasks -->
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Задачи на сегодня</div>
-            <span class="badge badge-blue">8 задач</span>
+            <div class="card-title">Задачи</div>
+            <span class="card-sub" id="task-count">{{ tasks|length }} задач</span>
           </div>
+          <form class="add-form" onsubmit="addTask(event)">
+            <input type="text" id="task-title" placeholder="Новая задача..." required>
+            <select id="task-priority">
+              <option value="high">🔴 Высокий</option>
+              <option value="medium" selected>🟡 Средний</option>
+              <option value="low">🔵 Низкий</option>
+            </select>
+            <button type="submit" class="btn-add">+</button>
+          </form>
           <table>
-            <thead><tr><th>Задача</th><th>Приоритет</th><th>Статус</th></tr></thead>
-            <tbody>
-              <tr><td>Написать отчёт</td><td><span class="badge badge-red">Высокий</span></td><td><span class="badge badge-green">✓ Готово</span></td></tr>
-              <tr><td>Код-ревью PR #42</td><td><span class="badge badge-red">Высокий</span></td><td><span class="badge badge-green">✓ Готово</span></td></tr>
-              <tr><td>Встреча с командой</td><td><span class="badge badge-yellow">Средний</span></td><td><span class="badge badge-green">✓ Готово</span></td></tr>
-              <tr><td>Обновить документацию</td><td><span class="badge badge-yellow">Средний</span></td><td><span class="badge badge-yellow">В процессе</span></td></tr>
-              <tr><td>Рефакторинг auth</td><td><span class="badge badge-blue">Низкий</span></td><td><span class="badge badge-yellow">В процессе</span></td></tr>
-              <tr><td>Читать 20 страниц</td><td><span class="badge badge-blue">Низкий</span></td><td><span class="badge badge-red">Не начато</span></td></tr>
-              <tr><td>Email партнёрам</td><td><span class="badge badge-yellow">Средний</span></td><td><span class="badge badge-red">Не начато</span></td></tr>
-              <tr><td>Тренировка</td><td><span class="badge badge-yellow">Средний</span></td><td><span class="badge badge-red">Не начато</span></td></tr>
+            <thead><tr><th>Задача</th><th>Приоритет</th><th>Статус</th><th></th></tr></thead>
+            <tbody id="task-list">
+              {% for t in tasks %}
+              <tr id="task-{{ t.id }}">
+                <td>{{ t.title }}</td>
+                <td><span class="badge badge-{{ t.priority }}" onclick="cycleStatus({{ t.id }}, this)">{{ {'high':'🔴 Высокий','medium':'🟡 Средний','low':'🔵 Низкий'}[t.priority] }}</span></td>
+                <td><span class="badge badge-{{ 'done' if t.status=='done' else ('prog' if t.status=='in_progress' else 'todo') }}" onclick="cycleStatus({{ t.id }}, this)" data-id="{{ t.id }}" data-status="{{ t.status }}">{{ {'done':'✓ Готово','in_progress':'В процессе','todo':'Не начато'}[t.status] }}</span></td>
+                <td><button class="del" onclick="deleteTask({{ t.id }})">✕</button></td>
+              </tr>
+              {% else %}
+              <tr id="task-empty"><td colspan="4"><div class="empty"><div class="emoji">✅</div>Добавь первую задачу</div></td></tr>
+              {% endfor %}
             </tbody>
           </table>
         </div>
@@ -241,86 +225,159 @@
         <!-- Habits -->
         <div class="card">
           <div class="card-head">
-            <div class="card-title">Привычки — неделя</div>
-            <span class="card-sub">Пн–Вс</span>
+            <div class="card-title">Привычки</div>
+            <span class="card-sub">Пн–Вс этой недели</span>
           </div>
+          <form class="add-form" onsubmit="addHabit(event)">
+            <input type="text" id="habit-name" placeholder="Новая привычка..." required>
+            <button type="submit" class="btn-add">+</button>
+          </form>
           <table>
-            <thead><tr><th>Привычка</th><th>Пн</th><th>Вт</th><th>Ср</th><th>Чт</th><th>Пт</th><th>Сб</th><th>Вс</th><th>%</th></tr></thead>
-            <tbody id="habits-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="cols cols-2">
-        <!-- Time -->
-        <div class="card">
-          <div class="card-head"><div class="card-title">Время по категориям</div><span class="card-sub" id="time-total"></span></div>
-          <div class="time-strip" id="time-strip"></div>
-          <div class="legend" id="time-legend"></div>
-          <table>
-            <thead><tr><th>Категория</th><th>Часов</th><th>Доля</th></tr></thead>
-            <tbody id="time-body"></tbody>
-          </table>
-        </div>
-
-        <!-- Goals -->
-        <div class="card">
-          <div class="card-head"><div class="card-title">Цели и прогресс</div></div>
-          <table>
-            <thead><tr><th>Цель</th><th>Прогресс</th><th>Дедлайн</th></tr></thead>
-            <tbody>
-              {% set goals = [
-                ('Английский B2', 68, 'Дек 2025'),
-                ('Прочитать 24 книги', 50, 'Дек 2025'),
-                ('500 км бегом', 44, 'Дек 2025'),
-                ('Пет-проект', 80, 'Авг 2025'),
-                ('Подушка 3 мес', 33, 'Мар 2026'),
-              ] %}
-              {% for name, pct, deadline in goals %}
+            <thead>
               <tr>
-                <td>{{ name }}</td>
-                <td style="width:140px">
-                  <div style="display:flex;align-items:center;gap:8px">
-                    <div class="prog" style="flex:1"><div class="prog-fill" style="width:{{pct}}%;background:var(--accent)"></div></div>
-                    <span style="font-size:11px;color:var(--sub);white-space:nowrap">{{pct}}%</span>
-                  </div>
-                </td>
-                <td style="font-size:12px;color:var(--sub)">{{ deadline }}</td>
+                <th>Привычка</th>
+                {% for d in week_days %}<th style="text-align:center;padding:6px 4px">{{ ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][loop.index0] }}</th>{% endfor %}
+                <th></th>
               </tr>
+            </thead>
+            <tbody id="habit-list">
+              {% for h in habits %}
+              <tr id="habit-{{ h.id }}">
+                <td>{{ h.name }}</td>
+                {% for d in week_days %}
+                {% set done = habit_logs.get(h.id, {}).get(d, 0) %}
+                <td style="text-align:center">
+                  <button class="hcheck {{ 'hcheck-y' if done else 'hcheck-n' }}" onclick="toggleHabit({{ h.id }}, '{{ d }}', this)">{{ '✓' if done else '·' }}</button>
+                </td>
+                {% endfor %}
+                <td><button class="del" onclick="deleteHabit({{ h.id }})">✕</button></td>
+              </tr>
+              {% else %}
+              <tr id="habit-empty"><td colspan="9"><div class="empty"><div class="emoji">🔁</div>Добавь первую привычку</div></td></tr>
               {% endfor %}
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- Mood -->
+      <div class="cols cols-2">
+
+        <!-- Goals -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Цели</div>
+            <span class="card-sub" id="goal-count">{{ goals|length }}</span>
+          </div>
+          <form class="add-form" onsubmit="addGoal(event)">
+            <input type="text" id="goal-name" placeholder="Новая цель..." required>
+            <input type="text" id="goal-deadline" placeholder="Дедлайн (необяз.)" style="flex:0 0 160px">
+            <button type="submit" class="btn-add">+</button>
+          </form>
+          <table>
+            <thead><tr><th>Цель</th><th>Прогресс</th><th>Дедлайн</th><th></th></tr></thead>
+            <tbody id="goal-list">
+              {% for g in goals %}
+              <tr id="goal-{{ g.id }}">
+                <td>{{ g.name }}</td>
+                <td style="width:140px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="prog" style="flex:1" title="Нажми чтобы изменить" onclick="editProgress({{ g.id }}, this)">
+                      <div class="prog-fill" style="width:{{ g.progress }}%" id="prog-fill-{{ g.id }}"></div>
+                    </div>
+                    <span style="font-size:11px;color:var(--sub);width:28px" id="prog-label-{{ g.id }}">{{ g.progress }}%</span>
+                  </div>
+                  <input type="range" min="0" max="100" value="{{ g.progress }}" id="prog-range-{{ g.id }}"
+                    style="display:none;margin-top:4px"
+                    oninput="updateProgress({{ g.id }}, this.value)"
+                    onblur="hideRange({{ g.id }})">
+                </td>
+                <td style="font-size:12px;color:var(--sub)">{{ g.deadline or '—' }}</td>
+                <td><button class="del" onclick="deleteGoal({{ g.id }})">✕</button></td>
+              </tr>
+              {% else %}
+              <tr id="goal-empty"><td colspan="4"><div class="empty"><div class="emoji">🎯</div>Добавь первую цель</div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mood -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Настроение</div>
+            <span class="card-sub">Дневник</span>
+          </div>
+          <div style="margin-bottom:14px">
+            <div style="font-size:11px;color:var(--sub);margin-bottom:6px">Как ты сейчас?</div>
+            <div class="mood-picker" id="mood-picker">
+              {% for e in ['😄','😊','😐','😔','😤','😴','🤩','😰'] %}
+              <span class="mood-opt {% if loop.first %}selected{% endif %}" onclick="selectMood(this)">{{ e }}</span>
+              {% endfor %}
+            </div>
+            <div style="font-size:11px;color:var(--sub);margin-bottom:4px">Энергия: <span id="energy-label">50</span>%</div>
+            <input type="range" min="0" max="100" value="50" id="energy-range" oninput="document.getElementById('energy-label').textContent=this.value">
+            <div class="add-form" style="margin-top:8px">
+              <input type="text" id="mood-note" placeholder="Заметка (необяз.)">
+              <button type="button" class="btn-add" onclick="addMood()">+</button>
+            </div>
+          </div>
+          <table>
+            <thead><tr><th>Дата</th><th>Настроение</th><th>Энергия</th><th>Заметка</th><th></th></tr></thead>
+            <tbody id="mood-list">
+              {% for m in moods %}
+              <tr id="mood-{{ m.id }}">
+                <td style="font-size:12px;color:var(--sub);white-space:nowrap">{{ m.date }}</td>
+                <td style="font-size:18px">{{ m.mood }}</td>
+                <td style="width:80px">
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="prog" style="width:50px"><div class="prog-fill" style="width:{{ m.energy }}%;background:#a78bfa"></div></div>
+                    <span style="font-size:11px;color:var(--sub)">{{ m.energy }}%</span>
+                  </div>
+                </td>
+                <td style="font-size:12px;color:var(--sub)">{{ m.note or '—' }}</td>
+                <td><button class="del" onclick="deleteMood({{ m.id }})">✕</button></td>
+              </tr>
+              {% else %}
+              <tr id="mood-empty"><td colspan="5"><div class="empty"><div class="emoji">😊</div>Запиши первое настроение</div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Time -->
       <div class="card">
-        <div class="card-head"><div class="card-title">Настроение и энергия</div><span class="card-sub">Эта неделя</span></div>
+        <div class="card-head">
+          <div class="card-title">Время сегодня</div>
+          <span class="card-sub" id="time-total-label">0 ч всего</span>
+        </div>
+        <form class="add-form" onsubmit="addTime(event)">
+          <input type="text" id="time-cat" placeholder="Категория (работа, спорт...)" required>
+          <input type="number" id="time-hours" placeholder="Часов" min="0.1" max="24" step="0.5" style="flex:0 0 90px" required>
+          <button type="submit" class="btn-add">+</button>
+        </form>
         <table>
-          <thead><tr><th>День</th><th>Настроение</th><th>Энергия</th><th>Заметка</th></tr></thead>
-          <tbody>
-            {% set moods = [
-              ('Понедельник','😊 Хорошее',75,'Бодрый старт'),
-              ('Вторник','😐 Нейтральное',50,'Много встреч'),
-              ('Среда','😄 Отличное',90,'Закрыл все задачи'),
-              ('Четверг','😊 Хорошее',70,'Тренировка помогла'),
-              ('Пятница','😔 Устал',30,'Конец недели'),
-              ('Суббота','😄 Отличное',95,'Отдых, прогулка'),
-              ('Воскресенье','😊 Хорошее',65,'Подготовка к неделе'),
-            ] %}
-            {% for day, mood, energy, note in moods %}
-            <tr>
-              <td style="color:var(--sub);font-size:12px">{{ day }}</td>
-              <td>{{ mood }}</td>
-              <td style="width:120px">
-                <div style="display:flex;align-items:center;gap:8px">
-                  <div class="prog" style="width:70px"><div class="prog-fill" style="width:{{energy}}%;background:#a78bfa"></div></div>
-                  <span style="font-size:11px;color:var(--sub)">{{energy}}%</span>
-                </div>
-              </td>
-              <td style="font-size:12px;color:var(--sub)">{{ note }}</td>
-            </tr>
-            {% endfor %}
+          <thead><tr><th>Категория</th><th>Часов</th><th>Доля</th><th></th></tr></thead>
+          <tbody id="time-list">
+            {% if time_entries %}
+              {% set total_h = namespace(v=0) %}
+              {% for e in time_entries %}{% set total_h.v = total_h.v + e.hours %}{% endfor %}
+              {% for e in time_entries %}
+              <tr id="time-entry-{{ loop.index }}">
+                <td>{{ e.category }}</td>
+                <td>{{ e.hours }}ч</td>
+                <td style="width:120px">
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <div class="prog" style="width:80px"><div class="prog-fill" style="width:{{ (e.hours/total_h.v*100)|int }}%"></div></div>
+                    <span style="font-size:11px;color:var(--sub)">{{ (e.hours/total_h.v*100)|int }}%</span>
+                  </div>
+                </td>
+                <td></td>
+              </tr>
+              {% endfor %}
+            {% else %}
+            <tr id="time-empty"><td colspan="4"><div class="empty"><div class="emoji">⏱️</div>Добавь первую запись</div></td></tr>
+            {% endif %}
           </tbody>
         </table>
       </div>
@@ -328,216 +385,350 @@
 
     <!-- ══ ФИНАНСЫ ══ -->
     <div class="section-page" id="finance">
-
-      <!-- Income hero -->
       <div class="income-hero">
         <div>
           <div class="income-label">Доход за {{ now.strftime('%B %Y') }}</div>
-          <div class="income-amount" id="income-total">
-            {{ "{:,.0f}".format(total_income).replace(',', ' ') }} ₽
-          </div>
-          <div class="income-month" id="income-count">
-            {{ income_rows|length }} {{ 'запись' if income_rows|length == 1 else ('записи' if income_rows|length in [2,3,4] else 'записей') }}
-          </div>
+          <div class="income-amount" id="income-total">{{ "{:,.0f}".format(total_income).replace(',', ' ') }} ₽</div>
+          <div class="income-sub" id="income-count">{{ income_rows|length }} {{ 'запись' if income_rows|length == 1 else ('записи' if income_rows|length in [2,3,4] else 'записей') }}</div>
         </div>
-        <form class="income-form" onsubmit="addIncome(event)">
-          <div class="field">
-            <label>Сумма, ₽</label>
-            <input type="number" id="inc-amount" placeholder="50 000" min="1" required>
+        <form class="add-form" onsubmit="addIncome(event)" style="margin-bottom:0">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:11px;color:var(--sub);font-weight:600;text-transform:uppercase;letter-spacing:.4px">Сумма, ₽</span>
+            <input type="number" id="inc-amount" placeholder="50 000" min="1" required style="width:140px;flex:none">
           </div>
-          <div class="field">
-            <label>Источник</label>
-            <input type="text" id="inc-source" placeholder="Зарплата" value="Зарплата">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:11px;color:var(--sub);font-weight:600;text-transform:uppercase;letter-spacing:.4px">Источник</span>
+            <input type="text" id="inc-source" placeholder="Зарплата" value="Зарплата" style="width:130px;flex:none">
           </div>
-          <button type="submit" class="add-btn">+ Добавить</button>
+          <button type="submit" class="btn-add" style="align-self:flex-end">+ Добавить</button>
         </form>
       </div>
 
       <div class="cols cols-2">
-        <!-- Income list -->
         <div class="card">
-          <div class="card-head">
-            <div class="card-title">Источники дохода</div>
-            <span class="card-sub">Текущий месяц</span>
-          </div>
+          <div class="card-head"><div class="card-title">Источники дохода</div><span class="card-sub">Текущий месяц</span></div>
           <div id="income-list">
             {% if income_rows %}
               {% for r in income_rows %}
-              <div class="income-entry" data-id="{{ r['id'] }}">
-                <div class="income-entry-left">
-                  <div class="income-entry-name">{{ r['source'] }}</div>
-                </div>
-                <div class="income-entry-right">
-                  <div class="income-entry-val">{{ "{:,.0f}".format(r['amount']).replace(',', ' ') }} ₽</div>
-                  <button class="del-btn" onclick="deleteIncome({{ r['id'] }}, this)">✕</button>
+              <div class="income-entry" data-id="{{ r.id }}">
+                <span style="font-size:13px;font-weight:500">{{ r.source }}</span>
+                <div style="display:flex;align-items:center;gap:12px">
+                  <span class="income-val">{{ "{:,.0f}".format(r.amount).replace(',', ' ') }} ₽</span>
+                  <button class="del" onclick="deleteIncome({{ r.id }}, this)">✕</button>
                 </div>
               </div>
               {% endfor %}
             {% else %}
-              <div class="empty">
-                <div class="emoji">💸</div>
-                Добавь первый доход выше
-              </div>
+              <div class="empty"><div class="emoji">💸</div>Добавь первый доход</div>
             {% endif %}
           </div>
         </div>
 
-        <!-- Budget 50/30/20 -->
         <div class="card">
-          <div class="card-head">
-            <div class="card-title">Рекомендованный бюджет</div>
-            <span class="card-sub">Правило 50/30/20</span>
-          </div>
+          <div class="card-head"><div class="card-title">Правило 50 / 30 / 20</div><span class="card-sub">Рекомендованный бюджет</span></div>
           <div class="budget-rule">
-            <div class="budget-block">
-              <div class="pct" style="color:var(--blue)">50%</div>
-              <div class="name">Необходимое</div>
-              <div class="val" id="b50">—</div>
-            </div>
-            <div class="budget-block">
-              <div class="pct" style="color:var(--accent)">30%</div>
-              <div class="name">Желаемое</div>
-              <div class="val" id="b30">—</div>
-            </div>
-            <div class="budget-block">
-              <div class="pct" style="color:var(--green)">20%</div>
-              <div class="name">Накопления</div>
-              <div class="val" id="b20">—</div>
-            </div>
+            <div class="budget-block"><div class="pct" style="color:var(--blue)">50%</div><div class="name">Необходимое</div><div class="val" id="b50">—</div></div>
+            <div class="budget-block"><div class="pct" style="color:var(--accent)">30%</div><div class="name">Желаемое</div><div class="val" id="b30">—</div></div>
+            <div class="budget-block"><div class="pct" style="color:var(--green)">20%</div><div class="name">Накопления</div><div class="val" id="b20">—</div></div>
           </div>
-          <div class="advice">
-            <div class="advice-item"><span class="ai">🏠</span><span>Необходимое: жильё, продукты, транспорт, здоровье</span></div>
-            <div class="advice-item"><span class="ai">🎯</span><span>Желаемое: кафе, развлечения, одежда, хобби</span></div>
-            <div class="advice-item"><span class="ai">💎</span><span>Накопления: подушка безопасности, цели, инвестиции</span></div>
+          <div style="font-size:12px;color:var(--sub);line-height:1.7">
+            🏠 <b style="color:var(--text)">Необходимое</b> — жильё, продукты, транспорт<br>
+            🎯 <b style="color:var(--text)">Желаемое</b> — кафе, одежда, развлечения<br>
+            💎 <b style="color:var(--text)">Накопления</b> — подушка, инвестиции, цели
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- Expenses -->
-      <div class="cols cols-2">
-        <div class="card">
-          <div class="card-head"><div class="card-title">Расходы по категориям</div><span class="card-sub">Текущий месяц</span></div>
-          <div id="exp-bars"></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head"><div class="card-title">Накопления</div></div>
-          {% set savings = [
-            ('🛡️ Подушка безопасности', 65000, 200000, 'var(--blue)'),
-            ('✈️ Отпуск', 48000, 80000, 'var(--accent2)'),
-            ('💻 Новый ноутбук', 30000, 120000, 'var(--accent)'),
-          ] %}
-          {% for name, cur, target, color in savings %}
-          <div style="margin-bottom:18px">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
-              <span style="font-size:13px;font-weight:500">{{ name }}</span>
-              <span style="font-size:12px;color:var(--sub)">{{ "{:,.0f}".format(cur).replace(',', ' ') }} / {{ "{:,.0f}".format(target).replace(',', ' ') }} ₽</span>
-            </div>
-            <div class="prog"><div class="prog-fill" style="width:{{ (cur/target*100)|int }}%;background:{{ color }}"></div></div>
-          </div>
-          {% endfor %}
-
-          <div style="border-top:1px solid var(--border);padding-top:18px;margin-top:4px">
-            <div class="card-title" style="margin-bottom:14px">Долги</div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <div>
-                <div style="font-size:13px;font-weight:500">🏦 Кредитная карта</div>
-                <div style="font-size:11px;color:var(--sub)">~4 месяца · 5 000 ₽/мес</div>
-              </div>
-              <div style="text-align:right">
-                <div style="font-size:14px;font-weight:700;color:var(--red)">18 500 ₽</div>
-                <div style="font-size:11px;color:var(--sub)">63% выплачено</div>
-              </div>
-            </div>
-            <div class="prog"><div class="prog-fill" style="width:63%;background:var(--accent2)"></div></div>
-          </div>
-        </div>
-      </div>
-
-    </div><!-- /finance -->
-  </div><!-- /content -->
-</div><!-- /main -->
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script>
-// Date
+const TODAY = '{{ today }}';
+
+// Date header
 const now = new Date();
 document.getElementById('top-date').textContent = now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});
 
 // Nav
-const titles = { productivity: 'Продуктивность', finance: 'Финансы' };
 function nav(id, el) {
-  document.querySelectorAll('.section-page').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.sb-item').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.section-page').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(s => s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   el.classList.add('active');
-  document.getElementById('page-title').textContent = titles[id];
+  document.getElementById('page-title').textContent = {productivity:'Продуктивность', finance:'Финансы'}[id];
 }
 
-// Habits
-const habits = [
-  {n:'💪 Тренировка', d:[1,0,1,1,0,1,0]},
-  {n:'📚 Чтение',     d:[1,1,1,1,1,1,0]},
-  {n:'💧 2л воды',    d:[1,1,0,1,1,1,1]},
-  {n:'🧘 Медитация', d:[0,1,1,1,0,1,1]},
-  {n:'🛌 до 23:00',  d:[1,0,0,1,0,1,1]},
-  {n:'🚶 10к шагов', d:[1,1,1,1,0,1,1]},
-  {n:'✍️ Дневник',    d:[0,0,1,1,1,1,0]},
-];
-const hb = document.getElementById('habits-body');
-habits.forEach(h => {
-  const done = h.d.reduce((a,b)=>a+b,0);
-  const pct  = Math.round(done/7*100);
-  hb.innerHTML += `<tr><td>${h.n}</td>${h.d.map(v=>`<td><span class="hcheck ${v?'hcheck-y':'hcheck-n'}">${v?'✓':'·'}</span></td>`).join('')}<td><span class="badge ${pct>=80?'badge-green':pct>=50?'badge-yellow':'badge-red'}">${pct}%</span></td></tr>`;
-});
+// ── Tasks ──
+const PRIORITY_LABELS = {high:'🔴 Высокий', medium:'🟡 Средний', low:'🔵 Низкий'};
+const STATUS_MAP = {todo:'Не начато', in_progress:'В процессе', done:'✓ Готово'};
+const STATUS_CYCLE = {todo:'in_progress', in_progress:'done', done:'todo'};
+const STATUS_CLASS = {todo:'badge-todo', in_progress:'badge-prog', done:'badge-done'};
 
-// Time
-const times = [
-  {n:'Работа',  h:6.5, c:'#7c6ff7'},
-  {n:'Учёба',  h:1.5, c:'#00c9a7'},
-  {n:'Спорт',  h:1.0, c:'#fbbf24'},
-  {n:'Досуг',  h:3.0, c:'#ff6b6b'},
-  {n:'Сон',    h:7.5, c:'#60a5fa'},
-  {n:'Прочее', h:4.5, c:'#555a73'},
-];
-const total = times.reduce((a,b)=>a+b.h,0);
-document.getElementById('time-total').textContent = total + 'ч всего';
-const strip = document.getElementById('time-strip');
-const leg   = document.getElementById('time-legend');
-const tbody = document.getElementById('time-body');
-times.forEach(t => {
-  const pct = (t.h/total*100).toFixed(1);
-  strip.innerHTML += `<div class="ts" style="width:${pct}%;background:${t.c}"></div>`;
-  leg.innerHTML   += `<div class="leg-item"><div class="leg-dot" style="background:${t.c}"></div>${t.n}</div>`;
-  tbody.innerHTML += `<tr><td><div style="display:flex;align-items:center;gap:7px"><div style="width:7px;height:7px;border-radius:50%;background:${t.c}"></div>${t.n}</div></td><td>${t.h}ч</td><td><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="width:70px"><div class="prog-fill" style="width:${pct}%;background:${t.c}"></div></div><span style="font-size:11px;color:var(--sub)">${pct}%</span></div></td></tr>`;
-});
+async function addTask(e) {
+  e.preventDefault();
+  const title    = document.getElementById('task-title').value.trim();
+  const priority = document.getElementById('task-priority').value;
+  const res  = await fetch('/tasks/add', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({title, priority}) });
+  const data = await res.json();
+  if (!data.success) return;
+  const t = data.task;
+  const empty = document.getElementById('task-empty');
+  if (empty) empty.remove();
+  const tbody = document.getElementById('task-list');
+  const tr = document.createElement('tr');
+  tr.id = 'task-' + t.id;
+  tr.innerHTML = `
+    <td>${t.title}</td>
+    <td><span class="badge badge-${t.priority}">${PRIORITY_LABELS[t.priority]}</span></td>
+    <td><span class="badge badge-todo" onclick="cycleStatus(${t.id}, this)" data-id="${t.id}" data-status="todo">${STATUS_MAP.todo}</span></td>
+    <td><button class="del" onclick="deleteTask(${t.id})">✕</button></td>`;
+  tbody.appendChild(tr);
+  document.getElementById('task-title').value = '';
+  updateTaskKpi();
+}
 
-// Expenses
-const exps = [
-  {n:'🏠 Жильё',      s:25000, b:25000, c:'#7c6ff7'},
-  {n:'🛒 Продукты',   s:12000, b:14000, c:'#00c9a7'},
-  {n:'🍕 Кафе',       s:8500,  b:6000,  c:'#ff6b6b'},
-  {n:'🚇 Транспорт',  s:4200,  b:5000,  c:'#fbbf24'},
-  {n:'📱 Подписки',   s:3200,  b:3500,  c:'#60a5fa'},
-  {n:'👕 Одежда',     s:7800,  b:5000,  c:'#a78bfa'},
-  {n:'💊 Здоровье',   s:4500,  b:5000,  c:'#34d399'},
-  {n:'🎮 Развлечения',s:3300,  b:4000,  c:'#f59e0b'},
-];
-const eb = document.getElementById('exp-bars');
-exps.forEach(e => {
-  const over = e.s > e.b;
-  const pct  = Math.min(100, (e.s/e.b*100)).toFixed(0);
-  eb.innerHTML += `<div class="exp-row">
-    <div class="exp-head">
-      <span class="exp-name">${e.n}</span>
-      <span class="exp-nums" style="${over?'color:var(--red)':''}">${e.s.toLocaleString('ru')} / ${e.b.toLocaleString('ru')} ₽</span>
-    </div>
-    <div class="prog"><div class="prog-fill" style="width:${pct}%;background:${over?'var(--red)':e.c}"></div></div>
-  </div>`;
-});
+async function cycleStatus(id, el) {
+  const cur  = el.dataset.status;
+  const next = STATUS_CYCLE[cur];
+  await fetch(`/tasks/status/${id}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({status:next}) });
+  el.dataset.status = next;
+  el.textContent = STATUS_MAP[next];
+  el.className = 'badge ' + STATUS_CLASS[next];
+  updateTaskKpi();
+}
 
-// Budget 50/30/20 — reactive to income
+async function deleteTask(id) {
+  await fetch(`/tasks/delete/${id}`, { method:'DELETE' });
+  document.getElementById('task-' + id).remove();
+  if (!document.getElementById('task-list').querySelector('tr')) {
+    document.getElementById('task-list').innerHTML = '<tr id="task-empty"><td colspan="4"><div class="empty"><div class="emoji">✅</div>Добавь первую задачу</div></td></tr>';
+  }
+  updateTaskKpi();
+}
+
+function updateTaskKpi() {
+  const rows  = document.querySelectorAll('#task-list tr[id^="task-"]:not(#task-empty)');
+  const done  = document.querySelectorAll('#task-list .badge-done').length;
+  document.getElementById('kpi-tasks').textContent = rows.length;
+  document.getElementById('kpi-tasks-done').textContent = done + ' выполнено';
+  const c = rows.length;
+  document.getElementById('task-count').textContent = c + ' ' + (c===1?'задача':c<5?'задачи':'задач');
+}
+
+// ── Habits ──
+async function addHabit(e) {
+  e.preventDefault();
+  const name = document.getElementById('habit-name').value.trim();
+  const res  = await fetch('/habits/add', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name}) });
+  const data = await res.json();
+  if (!data.success) return;
+  const h = data.habit;
+  const empty = document.getElementById('habit-empty');
+  if (empty) empty.remove();
+  const tbody = document.getElementById('habit-list');
+  const tr = document.createElement('tr');
+  tr.id = 'habit-' + h.id;
+  const days = getWeekDays();
+  const cells = days.map(d => `<td style="text-align:center"><button class="hcheck hcheck-n" onclick="toggleHabit(${h.id},'${d}',this)">·</button></td>`).join('');
+  tr.innerHTML = `<td>${h.name}</td>${cells}<td><button class="del" onclick="deleteHabit(${h.id})">✕</button></td>`;
+  tbody.appendChild(tr);
+  document.getElementById('habit-name').value = '';
+}
+
+async function deleteHabit(id) {
+  await fetch(`/habits/delete/${id}`, { method:'DELETE' });
+  document.getElementById('habit-' + id).remove();
+  if (!document.getElementById('habit-list').querySelector('tr')) {
+    document.getElementById('habit-list').innerHTML = '<tr id="habit-empty"><td colspan="9"><div class="empty"><div class="emoji">🔁</div>Добавь первую привычку</div></td></tr>';
+  }
+}
+
+async function toggleHabit(id, date, btn) {
+  const res  = await fetch('/habits/toggle', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({habit_id:id, date}) });
+  const data = await res.json();
+  if (data.done) {
+    btn.className = 'hcheck hcheck-y';
+    btn.textContent = '✓';
+  } else {
+    btn.className = 'hcheck hcheck-n';
+    btn.textContent = '·';
+  }
+}
+
+function getWeekDays() {
+  const d = new Date();
+  const mon = new Date(d);
+  mon.setDate(d.getDate() - ((d.getDay()+6)%7));
+  return Array.from({length:7}, (_,i) => {
+    const x = new Date(mon);
+    x.setDate(mon.getDate() + i);
+    return x.toISOString().split('T')[0];
+  });
+}
+
+// ── Goals ──
+async function addGoal(e) {
+  e.preventDefault();
+  const name     = document.getElementById('goal-name').value.trim();
+  const deadline = document.getElementById('goal-deadline').value.trim();
+  const res  = await fetch('/goals/add', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name, deadline}) });
+  const data = await res.json();
+  if (!data.success) return;
+  const g = data.goal;
+  const empty = document.getElementById('goal-empty');
+  if (empty) empty.remove();
+  const tbody = document.getElementById('goal-list');
+  const tr = document.createElement('tr');
+  tr.id = 'goal-' + g.id;
+  tr.innerHTML = `
+    <td>${g.name}</td>
+    <td style="width:140px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="prog" style="flex:1" onclick="editProgress(${g.id},this)">
+          <div class="prog-fill" style="width:0%" id="prog-fill-${g.id}"></div>
+        </div>
+        <span style="font-size:11px;color:var(--sub);width:28px" id="prog-label-${g.id}">0%</span>
+      </div>
+      <input type="range" min="0" max="100" value="0" id="prog-range-${g.id}" style="display:none;margin-top:4px"
+        oninput="updateProgress(${g.id},this.value)" onblur="hideRange(${g.id})">
+    </td>
+    <td style="font-size:12px;color:var(--sub)">${g.deadline||'—'}</td>
+    <td><button class="del" onclick="deleteGoal(${g.id})">✕</button></td>`;
+  tbody.appendChild(tr);
+  document.getElementById('goal-name').value = '';
+  document.getElementById('goal-deadline').value = '';
+  document.getElementById('goal-count').textContent = document.querySelectorAll('#goal-list tr[id^="goal-"]').length;
+}
+
+function editProgress(id, el) {
+  const range = document.getElementById('prog-range-' + id);
+  range.style.display = range.style.display === 'none' ? 'block' : 'none';
+  if (range.style.display !== 'none') range.focus();
+}
+
+function hideRange(id) {
+  setTimeout(() => { document.getElementById('prog-range-' + id).style.display = 'none'; }, 200);
+}
+
+async function updateProgress(id, val) {
+  document.getElementById('prog-fill-' + id).style.width = val + '%';
+  document.getElementById('prog-label-' + id).textContent = val + '%';
+  await fetch(`/goals/progress/${id}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({progress:val}) });
+}
+
+async function deleteGoal(id) {
+  await fetch(`/goals/delete/${id}`, { method:'DELETE' });
+  document.getElementById('goal-' + id).remove();
+  if (!document.getElementById('goal-list').querySelector('tr')) {
+    document.getElementById('goal-list').innerHTML = '<tr id="goal-empty"><td colspan="4"><div class="empty"><div class="emoji">🎯</div>Добавь первую цель</div></td></tr>';
+  }
+  document.getElementById('goal-count').textContent = document.querySelectorAll('#goal-list tr[id^="goal-"]').length;
+}
+
+// ── Mood ──
+function selectMood(el) {
+  document.querySelectorAll('.mood-opt').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+async function addMood() {
+  const mood   = document.querySelector('.mood-opt.selected')?.textContent || '😊';
+  const energy = document.getElementById('energy-range').value;
+  const note   = document.getElementById('mood-note').value.trim();
+  const res    = await fetch('/mood/add', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mood, energy:parseInt(energy), note, date:TODAY}) });
+  const data   = await res.json();
+  if (!data.success) return;
+  const m = data.entry;
+  const empty = document.getElementById('mood-empty');
+  if (empty) empty.remove();
+  const tbody = document.getElementById('mood-list');
+  const tr = document.createElement('tr');
+  tr.id = 'mood-' + m.id;
+  tr.innerHTML = `
+    <td style="font-size:12px;color:var(--sub);white-space:nowrap">${m.date}</td>
+    <td style="font-size:18px">${m.mood}</td>
+    <td style="width:80px">
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="prog" style="width:50px"><div class="prog-fill" style="width:${m.energy}%;background:#a78bfa"></div></div>
+        <span style="font-size:11px;color:var(--sub)">${m.energy}%</span>
+      </div>
+    </td>
+    <td style="font-size:12px;color:var(--sub)">${m.note||'—'}</td>
+    <td><button class="del" onclick="deleteMood(${m.id})">✕</button></td>`;
+  tbody.insertBefore(tr, tbody.firstChild);
+  document.getElementById('mood-note').value = '';
+}
+
+async function deleteMood(id) {
+  await fetch(`/mood/delete/${id}`, { method:'DELETE' });
+  document.getElementById('mood-' + id).remove();
+  if (!document.getElementById('mood-list').querySelector('tr')) {
+    document.getElementById('mood-list').innerHTML = '<tr id="mood-empty"><td colspan="5"><div class="empty"><div class="emoji">😊</div>Запиши первое настроение</div></td></tr>';
+  }
+}
+
+// ── Time ──
+const timeColors = ['#7c6ff7','#00c9a7','#fbbf24','#ff6b6b','#60a5fa','#a78bfa','#34d399','#f59e0b'];
+let timeColorIdx = 0;
+let timeData = {};
+
+async function addTime(e) {
+  e.preventDefault();
+  const category = document.getElementById('time-cat').value.trim();
+  const hours    = parseFloat(document.getElementById('time-hours').value);
+  const res  = await fetch('/time/add', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({category, hours, date:TODAY}) });
+  const data = await res.json();
+  if (!data.success) return;
+  timeData[data.entry.id] = {category, hours};
+  renderTime();
+  document.getElementById('time-cat').value = '';
+  document.getElementById('time-hours').value = '';
+}
+
+async function deleteTimeEntry(id) {
+  await fetch(`/time/delete/${id}`, { method:'DELETE' });
+  delete timeData[id];
+  renderTime();
+}
+
+function renderTime() {
+  const entries = Object.entries(timeData);
+  const total   = entries.reduce((s,[,v]) => s + v.hours, 0);
+  document.getElementById('time-total-label').textContent = total.toFixed(1) + 'ч всего';
+  const tbody = document.getElementById('time-list');
+  if (!entries.length) {
+    tbody.innerHTML = '<tr id="time-empty"><td colspan="4"><div class="empty"><div class="emoji">⏱️</div>Добавь первую запись</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = entries.map(([id, v], i) => {
+    const pct = total ? Math.round(v.hours / total * 100) : 0;
+    const color = timeColors[i % timeColors.length];
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:7px"><div style="width:7px;height:7px;border-radius:50%;background:${color}"></div>${v.category}</div></td>
+      <td>${v.hours}ч</td>
+      <td style="width:130px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="prog" style="width:80px"><div class="prog-fill" style="width:${pct}%;background:${color}"></div></div>
+          <span style="font-size:11px;color:var(--sub)">${pct}%</span>
+        </div>
+      </td>
+      <td><button class="del" onclick="deleteTimeEntry(${id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// Init time from server
+{% if time_entries %}
+{% for e in time_entries %}
+timeData[{{ loop.index * 1000 }}] = { category: '{{ e.category }}', hours: {{ e.hours }} };
+{% endfor %}
+renderTime();
+{% endif %}
+
+// ── Income ──
 function fmt(n) { return n > 0 ? Math.round(n).toLocaleString('ru') + ' ₽' : '—'; }
 function updateBudget(total) {
   document.getElementById('b50').textContent = fmt(total * .5);
@@ -546,33 +737,27 @@ function updateBudget(total) {
 }
 updateBudget({{ total_income }});
 
-// Income: add
 async function addIncome(e) {
   e.preventDefault();
   const amount = parseFloat(document.getElementById('inc-amount').value);
   const source = document.getElementById('inc-source').value.trim() || 'Основной';
-  const now = new Date();
-  const res  = await fetch('/income/add', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({amount, source, month: now.getMonth()+1, year: now.getFullYear()})
-  });
-  const data = await res.json();
+  const now    = new Date();
+  const res    = await fetch('/income/add', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({amount, source, month:now.getMonth()+1, year:now.getFullYear()}) });
+  const data   = await res.json();
   if (data.success) {
     renderIncomeList(data.entries);
-    updateTotalDisplay(data.total);
+    updateIncomeTotal(data.total);
     updateBudget(data.total);
     document.getElementById('inc-amount').value = '';
   }
 }
 
-// Income: delete
-async function deleteIncome(id, btn) {
-  const res  = await fetch(`/income/delete/${id}`, { method: 'DELETE' });
+async function deleteIncome(id) {
+  const res  = await fetch(`/income/delete/${id}`, { method:'DELETE' });
   const data = await res.json();
   if (data.success) {
     renderIncomeList(data.entries);
-    updateTotalDisplay(data.total);
+    updateIncomeTotal(data.total);
     updateBudget(data.total);
   }
 }
@@ -580,25 +765,23 @@ async function deleteIncome(id, btn) {
 function renderIncomeList(entries) {
   const el = document.getElementById('income-list');
   if (!entries.length) {
-    el.innerHTML = '<div class="empty"><div class="emoji">💸</div>Добавь первый доход выше</div>';
+    el.innerHTML = '<div class="empty"><div class="emoji">💸</div>Добавь первый доход</div>';
     return;
   }
   el.innerHTML = entries.map(e => `
     <div class="income-entry" data-id="${e.id}">
-      <div class="income-entry-left"><div class="income-entry-name">${e.source}</div></div>
-      <div class="income-entry-right">
-        <div class="income-entry-val">${Math.round(e.amount).toLocaleString('ru')} ₽</div>
-        <button class="del-btn" onclick="deleteIncome(${e.id}, this)">✕</button>
+      <span style="font-size:13px;font-weight:500">${e.source}</span>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span class="income-val">${Math.round(e.amount).toLocaleString('ru')} ₽</span>
+        <button class="del" onclick="deleteIncome(${e.id})">✕</button>
       </div>
     </div>`).join('');
 }
 
-function updateTotalDisplay(total) {
+function updateIncomeTotal(total) {
   document.getElementById('income-total').textContent = Math.round(total).toLocaleString('ru') + ' ₽';
-  const c = document.getElementById('income-count');
-  // entries count will be updated by renderIncomeList indirectly; just refresh from DOM
-  const n = document.querySelectorAll('.income-entry').length;
-  c.textContent = n + ' ' + (n===1?'запись':n<=4?'записи':'записей');
+  const n = document.querySelectorAll('#income-list .income-entry').length;
+  document.getElementById('income-count').textContent = n + ' ' + (n===1?'запись':n<=4?'записи':'записей');
 }
 </script>
 {% endblock %}
