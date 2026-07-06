@@ -1,10 +1,23 @@
-# Python-generated files
-__pycache__/
-*.py[oc]
-build/
-dist/
-wheels/
-*.egg-info
+# Database
+users.db
+data.json
 
-# Virtual environments
-.venv
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pythonlibs/
+.cache/
+
+# Env
+.env
+*.env
+
+# Replit
+.replit
+replit.nix
+.upm/
+.config/
+
+# Logs
+*.log
