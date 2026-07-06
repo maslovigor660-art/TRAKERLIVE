@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+{% block title %}Вход — Мой Дашборд{% endblock %}
+
+{% block head %}
+<style>
+  .auth-page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* ── Left panel ── */
+  .auth-left {
+    background: linear-gradient(145deg, #13101f 0%, #1a1535 50%, #0f1a2e 100%);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 60px;
+    position: relative; overflow: hidden;
+  }
+  .auth-left::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 40%, rgba(108,99,255,.18) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 70%, rgba(0,212,170,.1) 0%, transparent 55%);
+  }
+  .auth-brand { position: relative; text-align: center; }
+  .auth-brand .logo {
+    width: 64px; height: 64px; border-radius: 18px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; margin: 0 auto 24px;
+    box-shadow: 0 8px 32px rgba(108,99,255,.4);
+  }
+  .auth-brand h1 { font-size: 26px; font-weight: 700; margin-bottom: 12px; }
+  .auth-brand h1 span { color: var(--accent); }
+  .auth-brand p { color: var(--muted); font-size: 14px; line-height: 1.6; max-width: 280px; }
+
+  .feature-list { margin-top: 40px; display: flex; flex-direction: column; gap: 14px; position: relative; }
+  .feature-item { display: flex; align-items: center; gap: 12px; }
+  .feature-icon {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08);
+    display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
+  }
+  .feature-text { font-size: 13px; color: var(--muted); }
+  .feature-text strong { color: var(--text); display: block; font-size: 13px; margin-bottom: 1px; }
+
+  /* ── Right panel ── */
+  .auth-right {
+    display: flex; align-items: center; justify-content: center;
+    padding: 60px 40px;
+  }
+  .auth-form-wrap { width: 100%; max-width: 380px; }
+  .auth-form-wrap h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .auth-form-wrap .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+  .auth-form-wrap .subtitle a { color: var(--accent); text-decoration: none; }
+  .auth-form-wrap .subtitle a:hover { text-decoration: underline; }
+
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .4px; }
+  .field input {
+    width: 100%; padding: 11px 14px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--text); font-size: 14px; font-family: inherit;
+    outline: none; transition: border-color .15s;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .field input::placeholder { color: var(--muted); }
+
+  .remember-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .remember-label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .remember-label input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  .forgot { font-size: 13px; color: var(--accent); text-decoration: none; }
+  .forgot:hover { text-decoration: underline; }
+
+  .btn-primary {
+    width: 100%; padding: 12px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), #5b52e0);
+    color: #fff; font-size: 14px; font-weight: 600; font-family: inherit;
+    border: none; cursor: pointer; transition: opacity .15s, transform .1s;
+  }
+  .btn-primary:hover  { opacity: .9; }
+  .btn-primary:active { transform: scale(.99); }
+
+  .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: var(--muted); font-size: 12px; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  @media (max-width: 768px) {
+    .auth-page { grid-template-columns: 1fr; }
+    .auth-left  { display: none; }
+    .auth-right { padding: 40px 24px; }
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+
+  <!-- Left -->
+  <div class="auth-left">
+    <div class="auth-brand">
+      <div class="logo">📊</div>
+      <h1>Мой <span>Дашборд</span></h1>
+      <p>Контролируй продуктивность и финансы в одном месте</p>
+    </div>
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-icon">📈</div>
+        <div class="feature-text">
+          <strong>Продуктивность</strong>
+          Задачи, привычки, время, цели, настроение
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">💰</div>
+        <div class="feature-text">
+          <strong>Финансы</strong>
+          Бюджет, расходы, накопления, долги
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-text">
+          <strong>Умный анализ</strong>
+          Автоматические советы по бюджету 50/30/20
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right -->
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <h2>Добро пожаловать</h2>
+      <div class="subtitle">
+        Нет аккаунта? <a href="{{ url_for('register') }}">Зарегистрируйся</a>
+      </div>
+
+      <form method="POST">
+        <div class="field">
+          <label>Логин или Email</label>
+          <input type="text" name="login" placeholder="ivanov или ivan@mail.ru" required autofocus>
+        </div>
+        <div class="field">
+          <label>Пароль</label>
+          <input type="password" name="password" placeholder="••••••••" required>
+        </div>
+
+        <div class="remember-row">
+          <label class="remember-label">
+            <input type="checkbox" name="remember"> Запомнить меня
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary">Войти →</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
